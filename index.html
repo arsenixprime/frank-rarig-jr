@@ -48,7 +48,7 @@ dialog[open]{display:flex;flex-direction:column}.bar{display:flex;flex-wrap:wrap
 <section class="band" id="life"><div class="in"><h2>A life in public service</h2><div id="ch"></div></div></section>
 <section class="band q"><div class="in"><h2>In his words, and theirs</h2><div class="g" id="qs"></div></div></section>
 <section class="band ph" id="photos"><div class="in"><div class="hd"><h2>Photographs</h2><div><button id="pv">Previous</button> <button id="nx">Next</button></div></div><div class="row" id="row" tabindex="0" aria-label="Photographs"></div><p>All were cropped from photocopied newspaper clippings, which is why they look grainy.</p></div></section>
-<section class="band" id="archive"><div class="in"><h2>The clippings</h2><p style="margin-top:14px"><a href="Frank-Rarig-Archive.pdf">Download everything as a searchable PDF</a> (35 MB). Search the headlines, the summaries and the machine-read text of every page. That text has mistakes, so check the page image before quoting it.</p>
+<section class="band" id="archive"><div class="in"><h2>The clippings</h2><p style="margin-top:14px"><a href="Frank-Rarig-Archive.pdf">Download everything as a searchable PDF</a> (35 MB). Search the headlines, the summaries and the text of every page. Open a page and press Text to read it beside the scan. The text was transcribed by AI from the scans and can still contain mistakes, so check the page image before quoting. [...] marks text cut off by the photocopier, [illegible] marks print too faint to read, and letters in square brackets were supplied where only one word fits.</p>
 <div class="tools"><input id="s" type="search" placeholder="Try Hopkins, prisoners or Afton" aria-label="Search the clippings"><select id="sec" aria-label="Section"></select></div><p id="n" role="status"></p><div id="list"></div></div></section>
 <section class="band ph"><div class="in"><h2>Things to know when reading</h2><div class="two">
 <div><h3>Two Frank Rarigs</h3><p style="margin-top:8px">His father, Frank M. Rarig, Sr., was a professor of speech at the University of Minnesota, and the university's Rarig Center is named for him. The clippings on pages 17 (Washington Herald) and 92 (Unitarian dinner) are about the father.</p></div>
@@ -74,7 +74,7 @@ $('qs').innerHTML=Q.map(q=>`<blockquote>\u201c${E(q[0])}\u201d<footer>${E(q[1])}
 $('row').innerHTML=PH.map(p=>`<figure><img src="photos/${p[0]}.jpg" alt="${E(p[1])}" loading="lazy"><figcaption>${E(p[1])}, ${pb(p[2])}</figcaption></figure>`).join('');
 const mv=d=>$('row').scrollBy({left:d*348,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 $('pv').onclick=()=>mv(-1);$('nx').onclick=()=>mv(1);$('row').onkeydown=e=>{if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();mv(e.key=='ArrowRight'?1:-1)}};
-const {items,sec,text}=DATA,cf={p:'',h:'Handwritten date',i:'Estimated date'},low=text.map(t=>t.toLowerCase().replace(/-\n/g,'').replace(/\s+/g,' ')),flat=text.map(t=>t.replace(/-\n/g,'').replace(/\s+/g,' '));
+const {items,sec,text}=DATA,cf={p:'',h:'Handwritten date',i:'Estimated date'},flat=text.map(t=>t.replace(/ ?\[\?\]/g,'').replace(/\[(?!illegible|\.\.\.|Photo|Handwritten|Note)([^\]]*)\]/g,'$1').replace(/\s+/g,' ')),low=flat.map(t=>t.toLowerCase());
 $('sec').innerHTML='<option value="">All sections</option>'+Object.entries(sec).map(([k,v])=>`<option value="${k}">${E(v)}</option>`).join('');
 const hl=(s,q)=>{if(!q)return E(s);const i=s.toLowerCase().indexOf(q);return i<0?E(s):E(s.slice(0,i))+'<mark>'+E(s.slice(i,i+q.length))+'</mark>'+E(s.slice(i+q.length))};
 function list(){const q=$('s').value.trim().toLowerCase().replace(/\s+/g,' '),k=$('sec').value;let h='',n=0;
@@ -82,7 +82,7 @@ for(const i of items){if(k&&i.sec!=k)continue;const top=(i.title+' '+i.pub+' '+i
 let sn='';if(q&&!top){const p=hit[0],a=low[p].indexOf(q);sn=`<p><small>On page ${p}: \u2026${hl(flat[p].slice(Math.max(0,a-70),a+q.length+90),q)}\u2026</small></p>`}
 const pg=i.pages.length>6?[i.pages[0],i.pages[i.pages.length-1]]:i.pages;
 h+=`<div class="it"><div>${E(i.date)}${cf[i.conf]&&!/undated/.test(i.date)?`<br><small>${cf[i.conf]}</small>`:''}</div><div><b>${hl(i.title,q)}</b><br><small>${hl(i.pub,q)}</small><p>${hl(i.note,q)}</p>${sn}</div><div class="pg">${pg.map(p=>`<button data-p="${p}" aria-label="Open page ${p}">${p}</button>`).join('')}</div></div>`}
-$('list').innerHTML=h;$('n').textContent=n?`${n} of ${items.length} entries${q?'. A page can hold several clippings, so a match may come from a neighbor.':'. The numbers open scanned pages.'}`:'Nothing matches. Try a shorter word: the machine-read text may have misspelled it.'}
+$('list').innerHTML=h;$('n').textContent=n?`${n} of ${items.length} entries${q?'. A page can hold several clippings, so a match may come from a neighbor.':'. The numbers open scanned pages.'}`:'Nothing matches. Try a shorter word: some print was cut off or too faint to read.'}
 $('s').oninput=$('sec').onchange=list;list();
 let cur=1,z=1,txt=false;const fit=()=>Math.min($('pic').clientWidth,1100);
 const size=()=>{$('im').style.width=fit()*z+'px'};
